@@ -17,8 +17,8 @@ export const useCartStore = create<CartState>()((set) => ({
 
   addItem: (product) =>
     set((state) => {
-      const existing = state.items.find((item) => item.id === product.id)
-      if (existing) {
+      const inCart = state.items.some((item) => item.id === product.id)
+      if (inCart) {
         return {
           items: state.items.map((item) =>
             item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
