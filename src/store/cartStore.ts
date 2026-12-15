@@ -7,13 +7,16 @@ export interface CartItem extends Product {
 
 interface CartState {
   items: CartItem[]
+  isCartOpen: boolean
   addItem: (product: Product) => void
   removeItem: (id: string) => void
   increaseQuantity: (id: string) => void
+  toggleCart: () => void
 }
 
 export const useCartStore = create<CartState>()((set) => ({
   items: [],
+  isCartOpen: true,
 
   addItem: (product) =>
     set((state) => {
@@ -39,4 +42,6 @@ export const useCartStore = create<CartState>()((set) => ({
         item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
       ),
     })),
+
+  toggleCart: () => set((state) => ({ isCartOpen: !state.isCartOpen })),
 }))
