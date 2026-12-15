@@ -13,6 +13,7 @@ previous one, so you can see exactly what changed.
 | Part | Topic | Branch |
 |---|---|---|
 | 0 | Why Zustand + project setup | [`part-00-setup`](../../tree/part-00-setup) |
+| 1 | Your first Zustand store | [`part-01-first-store`](../../tree/part-01-first-store) |
 
 More parts are coming. `main` always has the code of the newest part.
 When the series is complete, `main` has the full, final app.
