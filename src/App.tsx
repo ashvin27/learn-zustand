@@ -1,6 +1,7 @@
 import { CartBadge } from './components/CartBadge'
 import { CartSummary } from './components/CartSummary'
 import { ProductList } from './components/ProductList'
+import { ProductsStatus } from './components/ProductsStatus'
 
 function App() {
   return (
@@ -9,6 +10,7 @@ function App() {
       <CartBadge />
       <ProductList />
       <CartSummary />
+      <ProductsStatus />
     </main>
   )
 }
