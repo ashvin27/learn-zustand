@@ -8,28 +8,32 @@ type SuccessState = { status: 'success'; products: Product[] }
 type ErrorState = { status: 'error'; message: string }
 
 // A discriminated union: the `status` field tells TypeScript which shape we have.
-export type ProductsStatus = IdleState | LoadingState | SuccessState | ErrorState
+export type ProductsLoad = IdleState | LoadingState | SuccessState | ErrorState
 
 // One place that reads every state. The `never` check makes the compiler
 // shout if we ever add a fifth state and forget to handle it here.
-export function describeStatus(status: ProductsStatus): string {
-  switch (status.status) {
+export function describeLoad(load: ProductsLoad): string {
+  switch (load.status) {
     case 'idle':
       return 'No products loaded yet.'
     case 'loading':
       return 'Loading products…'
     case 'success':
-      return `Loaded ${status.products.length} products.`
+      return `Loaded ${load.products.length} products.`
     case 'error':
-      return `Could not load products: ${status.message}`
+      return `Could not load products: ${load.message}`
     default: {
-      const exhaustive: never = status
+      const exhaustive: never = load
       return exhaustive
     }
   }
 }
 
-// The store's state IS the union. We add a fetchProducts action in Part 7.
-export const useProductsStore = create<ProductsStatus>()(() => ({
-  status: 'idle',
+// The union lives in a field, not at the root of the store.
+// `set` merges at the root, so a root union could be half-written.
+// A field is replaced whole, so every write must be a complete shape.
+type ProductsState = { load: ProductsLoad } // fetchProducts joins in Part 7
+
+export const useProductsStore = create<ProductsState>()(() => ({
+  load: { status: 'idle' },
 }))
