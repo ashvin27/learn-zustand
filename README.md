@@ -14,6 +14,9 @@ previous one, so you can see exactly what changed.
 |---|---|---|
 | 0 | Why Zustand + project setup | [`part-00-setup`](../../tree/part-00-setup) |
 | 1 | Your first Zustand store | [`part-01-first-store`](../../tree/part-01-first-store) |
+| 2 | Selectors: stop extra re-renders | [`part-02-selectors`](../../tree/part-02-selectors) |
+| 3 | Zustand + TypeScript: curried create and impossible states | [`part-03-typescript`](../../tree/part-03-typescript) |
+| 4 | Save your cart: devtools + persist | [`part-04-persist`](../../tree/part-04-persist) |
 
 More parts are coming. `main` always has the code of the newest part.
 When the series is complete, `main` has the full, final app.
