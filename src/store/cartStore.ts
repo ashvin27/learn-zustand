@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
+import { immer } from 'zustand/middleware/immer'
 import type { Product } from '../data/products'
 
 export interface CartItem extends Product {
@@ -17,29 +18,27 @@ interface CartState {
   setHasHydrated: (value: boolean) => void
 }
 
-// Middleware order: devtools OUTERMOST, persist INNER.
-// devtools then logs every set() call, including the one persist
-// runs itself when it reads localStorage back on load.
+// Middleware order: devtools OUTERMOST, persist in the middle, immer INNERMOST.
+// immer sits next to our code, so it turns each draft into a plain object
+// before persist saves it and devtools logs it.
 export const useCartStore = create<CartState>()(
   devtools(
     persist(
-      (set) => ({
+      immer((set) => ({
         items: [],
         isCartOpen: true,
         hasHydrated: false,
 
+        // Inside set(), `state` is an immer draft: change it directly, return nothing.
         addItem: (product) =>
           set(
             (state) => {
-              const inCart = state.items.some((item) => item.id === product.id)
-              if (inCart) {
-                return {
-                  items: state.items.map((item) =>
-                    item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-                  ),
-                }
+              const existing = state.items.find((item) => item.id === product.id)
+              if (existing) {
+                existing.quantity += 1
+              } else {
+                state.items.push({ ...product, quantity: 1 })
               }
-              return { items: [...state.items, { ...product, quantity: 1 }] }
             },
             undefined,
             'addItem',
@@ -47,27 +46,40 @@ export const useCartStore = create<CartState>()(
 
         removeItem: (id) =>
           set(
-            (state) => ({ items: state.items.filter((item) => item.id !== id) }),
+            (state) => {
+              const index = state.items.findIndex((item) => item.id === id)
+              if (index !== -1) {
+                state.items.splice(index, 1)
+              }
+            },
             undefined,
             'removeItem',
           ),
 
         increaseQuantity: (id) =>
           set(
-            (state) => ({
-              items: state.items.map((item) =>
-                item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
-              ),
-            }),
+            (state) => {
+              const item = state.items.find((item) => item.id === id)
+              if (item) {
+                item.quantity += 1
+              }
+            },
             undefined,
             'increaseQuantity',
           ),
 
         toggleCart: () =>
-          set((state) => ({ isCartOpen: !state.isCartOpen }), undefined, 'toggleCart'),
+          set(
+            (state) => {
+              state.isCartOpen = !state.isCartOpen
+            },
+            undefined,
+            'toggleCart',
+          ),
 
+        // A plain object still works under immer: it is merged like before.
         setHasHydrated: (value) => set({ hasHydrated: value }, undefined, 'setHasHydrated'),
-      }),
+      })),
       {
         name: 'cart-storage', // the localStorage key
         // Save only the items. isCartOpen is UI, so let it reset on load.
