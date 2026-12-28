@@ -19,8 +19,8 @@ interface CartState {
 }
 
 // Middleware order: devtools OUTERMOST, persist in the middle, immer INNERMOST.
-// immer sits next to our code, so it turns each draft into a plain object
-// before persist saves it and devtools logs it.
+// immer innermost is a convention, not a hard rule: it changes how *our* set()
+// works, so it sits right next to our code. devtools must stay outermost.
 export const useCartStore = create<CartState>()(
   devtools(
     persist(
